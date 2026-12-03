@@ -114,6 +114,9 @@ final class ConversationViewModel {
     /// because the window carries only a bounded reactor preview: a changed reactor list need not
     /// change the row.
     private(set) var reactionDetails: MessageReactionsViewModel?
+    /// Long messages the reader opened with "Read more". Kept here rather than in the bubble, whose
+    /// state goes with its table cell when the row scrolls away.
+    private(set) var expandedBodies = ExpandedMessageBodies()
     /// A blocked leave's cancel in flight (MarmotKit 0.15 `cancelLeave`), and why the last one failed.
     private(set) var isCancellingLeave = false
     /// Failed sends with a discard in flight, so a second click on Remove is dropped.
@@ -525,6 +528,11 @@ final class ConversationViewModel {
 
     /// Closes the popover for `messageIdHex`. A close for a message whose popover was already
     /// replaced by another one leaves that other one alone.
+    /// Opens a collapsed message in place, for as long as this conversation's transcript lives.
+    func expandBody(messageIdHex: String) {
+        expandedBodies.insert(messageIdHex)
+    }
+
     func dismissReactionDetails(messageIdHex: String) {
         guard reactionDetails?.messageIdHex == messageIdHex else { return }
         reactionDetails?.cancel()
